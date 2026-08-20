@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>QR Code</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 50px;
+        }
+
+        #qrcode {
+            margin: 30px auto;
+            width: 200px;
+            height: 200px;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            background: #000;
+            color: white;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>ROYAL SCENT</h1>
+
+    <p>Scan this QR Code to visit our website</p>
+
+    <div id="qrcode"></div>
+
+    <button onclick="createQR()">Create QR</button>
+
+    <script>
+        function createQR() {
+
+            document.getElementById("qrcode").innerHTML = "";
+
+            new QRCode(document.getElementById("qrcode"), {
+                text: "website.html",
+                width: 200,
+                height: 200
+            });
+        }
+
+        createQR();
+    </script>
+
+</body>
+
+</html>

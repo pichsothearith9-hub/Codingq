@@ -1,0 +1,2351 @@
+<!DOCTYPE html>
+<html lang="km">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Food Seller POS</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: Arial, "Noto Sans Khmer", sans-serif;
+            background: #0d0d0d;
+            color: white;
+            min-height: 100vh;
+        }
+
+        /* =========================
+           HEADER
+        ========================= */
+
+        header {
+            height: 75px;
+            background: #151515;
+            border-bottom: 1px solid #292929;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 30px;
+
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo i {
+            color: #9acd32;
+            font-size: 28px;
+        }
+
+        .logo h1 {
+            font-size: 24px;
+            letter-spacing: 1px;
+        }
+
+        .logo span {
+            color: #9acd32;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .order-button {
+            border: none;
+            background: #9acd32;
+            color: #111;
+
+            padding: 11px 18px;
+            border-radius: 10px;
+
+            cursor: pointer;
+            font-weight: bold;
+
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .order-button:hover {
+            background: #b4df4a;
+        }
+
+        .cart-count {
+            background: #e53935;
+            color: white;
+
+            min-width: 22px;
+            height: 22px;
+
+            border-radius: 50%;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 12px;
+        }
+
+        /* =========================
+           LAYOUT
+        ========================= */
+
+        .main {
+            width: 94%;
+            max-width: 1500px;
+            margin: 30px auto;
+
+            display: grid;
+            grid-template-columns: 1fr 370px;
+            gap: 25px;
+        }
+
+        /* =========================
+           LEFT
+        ========================= */
+
+        .left {
+            min-width: 0;
+        }
+
+        .page-title {
+            margin-bottom: 20px;
+        }
+
+        .page-title h2 {
+            font-size: 30px;
+            margin-bottom: 7px;
+        }
+
+        .page-title p {
+            color: #888;
+        }
+
+        /* =========================
+           SEARCH
+        ========================= */
+
+        .search-box {
+            width: 100%;
+
+            background: #171717;
+            border: 1px solid #303030;
+
+            border-radius: 14px;
+
+            padding: 14px 18px;
+
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            margin-bottom: 20px;
+
+            transition: .3s;
+        }
+
+        .search-box:focus-within {
+            border-color: #9acd32;
+            box-shadow: 0 0 20px rgba(154, 205, 50, .08);
+        }
+
+        .search-box i {
+            color: #9acd32;
+        }
+
+        .search-box input {
+            width: 100%;
+
+            background: transparent;
+            border: none;
+            outline: none;
+
+            color: white;
+            font-size: 16px;
+        }
+
+        .search-box input::placeholder {
+            color: #666;
+        }
+
+        /* =========================
+           CATEGORY
+        ========================= */
+
+        .categories {
+            display: flex;
+            gap: 10px;
+
+            overflow-x: auto;
+
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+        }
+
+        .categories::-webkit-scrollbar {
+            height: 5px;
+        }
+
+        .categories::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 20px;
+        }
+
+        .category {
+            white-space: nowrap;
+
+            border: 1px solid #333;
+            background: #191919;
+
+            color: #aaa;
+
+            padding: 10px 18px;
+
+            border-radius: 30px;
+
+            cursor: pointer;
+
+            transition: .3s;
+        }
+
+        .category:hover,
+        .category.active {
+            background: #9acd32;
+            color: #111;
+            border-color: #9acd32;
+        }
+
+        /* =========================
+           FOOD GRID
+        ========================= */
+
+        .food-grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(auto-fill, minmax(210px, 1fr));
+
+            gap: 18px;
+        }
+
+        .food-card {
+            background: #171717;
+
+            border: 1px solid #2d2d2d;
+
+            border-radius: 15px;
+
+            overflow: hidden;
+
+            transition: .3s;
+        }
+
+        .food-card:hover {
+            transform: translateY(-5px);
+
+            border-color: #9acd32;
+
+            box-shadow:
+                0 15px 30px rgba(0, 0, 0, .4);
+        }
+
+        .food-image {
+            width: 100%;
+            height: 170px;
+
+            object-fit: cover;
+
+            display: block;
+        }
+
+        .food-content {
+            padding: 15px;
+        }
+
+        .food-name {
+            font-size: 18px;
+            margin-bottom: 7px;
+        }
+
+        .food-category {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 12px;
+        }
+
+        .food-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .price {
+            color: #9acd32;
+            font-size: 19px;
+            font-weight: bold;
+        }
+
+        .add-btn {
+            border: none;
+
+            background: #9acd32;
+            color: #111;
+
+            width: 40px;
+            height: 40px;
+
+            border-radius: 10px;
+
+            cursor: pointer;
+
+            font-size: 18px;
+
+            transition: .2s;
+        }
+
+        .add-btn:hover {
+            transform: scale(1.08);
+            background: #b4df4a;
+        }
+
+        /* =========================
+           ORDER PANEL
+        ========================= */
+
+        .order-panel {
+            background: #151515;
+
+            border: 1px solid #2d2d2d;
+
+            border-radius: 18px;
+
+            height: calc(100vh - 120px);
+
+            position: sticky;
+            top: 95px;
+
+            display: flex;
+            flex-direction: column;
+
+            overflow: hidden;
+        }
+
+        .order-header {
+            padding: 20px;
+
+            border-bottom: 1px solid #292929;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .order-header h2 {
+            font-size: 22px;
+        }
+
+        .order-header span {
+            color: #9acd32;
+            font-size: 14px;
+        }
+
+        .order-list {
+            flex: 1;
+
+            overflow-y: auto;
+
+            padding: 15px;
+        }
+
+        .order-list::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .order-list::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 20px;
+        }
+
+        .empty-order {
+            height: 100%;
+
+            display: flex;
+            flex-direction: column;
+
+            justify-content: center;
+            align-items: center;
+
+            text-align: center;
+
+            color: #666;
+        }
+
+        .empty-order i {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+
+        /* =========================
+           ORDER ITEM
+        ========================= */
+
+        .order-item {
+            background: #1c1c1c;
+
+            border: 1px solid #303030;
+
+            border-radius: 12px;
+
+            padding: 10px;
+
+            margin-bottom: 10px;
+
+            display: grid;
+
+            grid-template-columns: 55px 1fr;
+
+            gap: 10px;
+        }
+
+        .order-item img {
+            width: 55px;
+            height: 55px;
+
+            border-radius: 8px;
+
+            object-fit: cover;
+        }
+
+        .order-info h4 {
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .order-price {
+            color: #9acd32;
+            font-size: 13px;
+        }
+
+        .order-controls {
+            grid-column: 1 / -1;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .quantity {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .qty-btn {
+            width: 28px;
+            height: 28px;
+
+            border: 1px solid #444;
+
+            background: #242424;
+            color: white;
+
+            border-radius: 7px;
+
+            cursor: pointer;
+        }
+
+        .qty-btn:hover {
+            background: #9acd32;
+            color: #111;
+        }
+
+        .delete-btn {
+            border: none;
+
+            background: transparent;
+
+            color: #e53935;
+
+            cursor: pointer;
+
+            font-size: 16px;
+        }
+
+        /* =========================
+           ORDER FOOTER
+        ========================= */
+
+        .order-footer {
+            border-top: 1px solid #292929;
+
+            padding: 18px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+
+            margin-bottom: 10px;
+
+            color: #aaa;
+        }
+
+        .summary-row.total {
+            color: white;
+
+            font-size: 22px;
+            font-weight: bold;
+
+            border-top: 1px solid #333;
+
+            padding-top: 15px;
+            margin-top: 12px;
+        }
+
+        .checkout-btn {
+            width: 100%;
+
+            margin-top: 15px;
+
+            border: none;
+
+            background: #9acd32;
+            color: #111;
+
+            padding: 14px;
+
+            border-radius: 10px;
+
+            font-size: 17px;
+            font-weight: bold;
+
+            cursor: pointer;
+        }
+
+        .checkout-btn:hover {
+            background: #b4df4a;
+        }
+
+        .clear-btn {
+            width: 100%;
+
+            margin-top: 8px;
+
+            padding: 10px;
+
+            border: 1px solid #444;
+
+            background: transparent;
+
+            color: #aaa;
+
+            border-radius: 10px;
+
+            cursor: pointer;
+        }
+
+        .clear-btn:hover {
+            border-color: #e53935;
+            color: #e53935;
+        }
+
+        /* =========================
+           MODAL
+        ========================= */
+
+        .modal {
+            position: fixed;
+
+            inset: 0;
+
+            background: rgba(0, 0, 0, .78);
+
+            display: none;
+
+            justify-content: center;
+            align-items: center;
+
+            padding: 20px;
+
+            z-index: 3000;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 500px;
+
+            max-height: 90vh;
+
+            overflow-y: auto;
+
+            background: #181818;
+
+            border: 1px solid #333;
+
+            border-radius: 18px;
+
+            padding: 25px;
+
+            animation: modalShow .25s ease;
+        }
+
+        @keyframes modalShow {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(.96);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            font-size: 24px;
+        }
+
+        .close-btn {
+            width: 35px;
+            height: 35px;
+
+            border: none;
+
+            border-radius: 50%;
+
+            background: #292929;
+
+            color: white;
+
+            cursor: pointer;
+        }
+
+        /* =========================
+           PAYMENT
+        ========================= */
+
+        .payment-methods {
+            display: grid;
+
+            grid-template-columns: 1fr 1fr;
+
+            gap: 12px;
+
+            margin: 20px 0;
+        }
+
+        .payment-method {
+            border: 1px solid #3a3a3a;
+
+            background: #202020;
+
+            color: white;
+
+            padding: 15px;
+
+            border-radius: 12px;
+
+            cursor: pointer;
+
+            text-align: center;
+
+            transition: .3s;
+        }
+
+        .payment-method i {
+            display: block;
+
+            font-size: 25px;
+
+            margin-bottom: 7px;
+        }
+
+        .payment-method.active {
+            border-color: #9acd32;
+
+            background: rgba(154, 205, 50, .1);
+        }
+
+        .payment-method:hover {
+            border-color: #9acd32;
+        }
+
+        .cash-section,
+        .qr-section {
+            display: none;
+        }
+
+        .cash-section.show,
+        .qr-section.show {
+            display: block;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+
+            color: #aaa;
+
+            font-size: 14px;
+
+            margin-bottom: 7px;
+        }
+
+        .input-group input {
+            width: 100%;
+
+            padding: 13px;
+
+            border: 1px solid #3a3a3a;
+
+            border-radius: 9px;
+
+            background: #111;
+
+            color: white;
+
+            outline: none;
+
+            font-size: 16px;
+        }
+
+        .input-group input:focus {
+            border-color: #9acd32;
+        }
+
+        .change-box {
+            background: #202020;
+
+            border-radius: 10px;
+
+            padding: 14px;
+
+            margin-bottom: 15px;
+
+            display: flex;
+
+            justify-content: space-between;
+        }
+
+        .change-money {
+            color: #9acd32;
+            font-weight: bold;
+        }
+
+        /* =========================
+           QR
+        ========================= */
+
+        .qr-section {
+            text-align: center;
+        }
+
+        .qr-box {
+            background: white;
+
+            width: 230px;
+            height: 230px;
+
+            margin: 15px auto;
+
+            padding: 10px;
+
+            border-radius: 10px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qr-box img {
+            width: 100%;
+            height: 100%;
+
+            object-fit: contain;
+        }
+
+        .qr-section p {
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        .confirm-btn {
+            width: 100%;
+
+            border: none;
+
+            background: #9acd32;
+
+            color: #111;
+
+            padding: 14px;
+
+            border-radius: 10px;
+
+            font-size: 16px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+        }
+
+        /* =========================
+           RECEIPT
+        ========================= */
+
+        .receipt {
+            display: none;
+        }
+
+        .receipt.show {
+            display: block;
+        }
+
+        .receipt-header {
+            text-align: center;
+
+            padding-bottom: 15px;
+
+            border-bottom: 1px dashed #555;
+        }
+
+        .receipt-header h2 {
+            color: #9acd32;
+        }
+
+        .receipt-items {
+            padding: 15px 0;
+
+            border-bottom: 1px dashed #555;
+        }
+
+        .receipt-item {
+            display: flex;
+            justify-content: space-between;
+
+            margin-bottom: 8px;
+
+            font-size: 14px;
+        }
+
+        .receipt-total {
+            padding-top: 15px;
+
+            display: flex;
+            justify-content: space-between;
+
+            font-size: 20px;
+
+            font-weight: bold;
+        }
+
+        .print-btn {
+            width: 100%;
+
+            margin-top: 15px;
+
+            padding: 12px;
+
+            background: #292929;
+
+            border: 1px solid #444;
+
+            color: white;
+
+            border-radius: 10px;
+
+            cursor: pointer;
+        }
+
+        /* =========================
+           NO RESULT
+        ========================= */
+
+        .no-result {
+            display: none;
+
+            text-align: center;
+
+            padding: 60px;
+
+            color: #666;
+
+            grid-column: 1 / -1;
+        }
+
+        /* =========================
+           TOAST
+        ========================= */
+
+        .toast {
+            position: fixed;
+
+            right: 25px;
+            bottom: 25px;
+
+            background: #9acd32;
+            color: #111;
+
+            padding: 13px 20px;
+
+            border-radius: 10px;
+
+            font-weight: bold;
+
+            transform: translateY(100px);
+
+            opacity: 0;
+
+            transition: .3s;
+
+            z-index: 5000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media(max-width:1100px) {
+
+            .main {
+                grid-template-columns: 1fr;
+            }
+
+            .order-panel {
+                position: relative;
+
+                top: 0;
+
+                height: 600px;
+            }
+        }
+
+        @media(max-width:600px) {
+
+            header {
+                padding: 0 15px;
+            }
+
+            .logo h1 {
+                font-size: 19px;
+            }
+
+            .logo i {
+                font-size: 22px;
+            }
+
+            .order-button {
+                padding: 9px 12px;
+            }
+
+            .main {
+                width: 94%;
+                margin-top: 20px;
+            }
+
+            .page-title h2 {
+                font-size: 25px;
+            }
+
+            .food-grid {
+                grid-template-columns: repeat(2, 1fr);
+
+                gap: 12px;
+            }
+
+            .food-image {
+                height: 130px;
+            }
+
+            .food-content {
+                padding: 11px;
+            }
+
+            .food-name {
+                font-size: 15px;
+            }
+
+            .price {
+                font-size: 16px;
+            }
+
+            .add-btn {
+                width: 35px;
+                height: 35px;
+            }
+
+            .order-panel {
+                height: 550px;
+            }
+
+            .payment-methods {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media(max-width:400px) {
+
+            .food-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .food-image {
+                height: 180px;
+            }
+        }
+
+        /* =========================
+           PRINT
+        ========================= */
+
+        @media print {
+
+            body * {
+                visibility: hidden;
+            }
+
+            .receipt,
+            .receipt * {
+                visibility: visible;
+            }
+
+            .receipt {
+                display: block;
+
+                position: absolute;
+
+                left: 0;
+                top: 0;
+
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- =========================
+         HEADER
+    ========================= -->
+
+    <header>
+
+        <div class="logo">
+            <i class="fa-solid fa-utensils"></i>
+
+            <h1>
+                ចម្ការសំនៀងតារា <span>អាហារដ្ឋាន</span>
+            </h1>
+        </div>
+
+        <div class="header-right">
+
+            <button class="order-button" onclick="scrollToOrder()">
+
+                <i class="fa-solid fa-cart-shopping"></i>
+
+                Order
+
+                <span class="cart-count" id="cartCount">
+                    0
+                </span>
+
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <!-- =========================
+         MAIN
+    ========================= -->
+
+    <main class="main">
+
+        <!-- =========================
+             LEFT
+        ========================= -->
+
+        <section class="left">
+
+            <div class="page-title">
+
+                <h2>
+                    មុខម្ហូបអាហាសម្រន់
+                </h2>
+
+                <p>
+                    ជ្រើសរើសម្ហូបដែលអតិថិជនចង់កម្មង់
+                </p>
+
+            </div>
+
+
+            <!-- SEARCH -->
+
+            <div class="search-box">
+
+                <i class="fa-solid fa-magnifying-glass"></i>
+
+                <input type="text" id="searchInput" placeholder="ស្វែងរកម្ហូប...">
+
+            </div>
+
+
+            <!-- CATEGORY -->
+
+            <div class="categories">
+
+                <button class="category active" data-category="all">
+                    ទាំងអស់
+                </button>
+            </div>
+
+
+            <!-- FOOD -->
+
+            <div class="food-grid" id="foodGrid">
+
+                <div class="no-result" id="noResult">
+
+                    <i class="fa-solid fa-face-frown"></i>
+
+                    <br><br>
+
+                    រកមិនឃើញម្ហូប
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             ORDER
+        ========================= -->
+
+        <aside class="order-panel" id="orderPanel">
+
+            <div class="order-header">
+
+                <h2>
+                    <i class="fa-solid fa-receipt"></i>
+                    Order
+                </h2>
+
+                <span id="orderNumber">
+                    #001
+                </span>
+
+            </div>
+
+
+            <div class="order-list" id="orderList">
+
+                <div class="empty-order">
+
+                    <i class="fa-solid fa-cart-shopping"></i>
+
+                    <p>
+                        មិនទាន់មានការកម្មង់
+                    </p>
+
+                    <small>
+                        ជ្រើសរើសម្ហូបពីខាងឆ្វេង
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <div class="order-footer">
+
+                <div class="summary-row">
+
+                    <span>
+                        សរុបមុខទំនិញ
+                    </span>
+
+                    <span id="itemCount">
+                        0
+                    </span>
+
+                </div>
+
+                <div class="summary-row">
+
+                    <span>
+                        Subtotal
+                    </span>
+
+                    <span>
+                        $<span id="subtotal">0.00</span>
+                    </span>
+
+                </div>
+
+                <div class="summary-row">
+
+                    <span>
+                        Tax 0%
+                    </span>
+
+                    <span>
+                        $<span id="tax">0.00</span>
+                    </span>
+
+                </div>
+
+                <div class="summary-row total">
+
+                    <span>
+                        សរុប
+                    </span>
+
+                    <span>
+                        $<span id="total">0.00</span>
+                    </span>
+
+                </div>
+
+
+                <button class="checkout-btn" onclick="openCheckout()">
+
+                    <i class="fa-solid fa-cash-register"></i>
+
+                    គិតលុយ
+
+                </button>
+
+
+                <button class="clear-btn" onclick="clearOrder()">
+
+                    <i class="fa-solid fa-trash"></i>
+
+                    លុប Order
+
+                </button>
+
+            </div>
+
+        </aside>
+
+    </main>
+
+
+    <!-- =========================
+         CHECKOUT MODAL
+    ========================= -->
+
+    <div class="modal" id="checkoutModal">
+
+        <div class="modal-box">
+
+            <div class="modal-header">
+
+                <h2>
+                    💰 គិតលុយ
+                </h2>
+
+                <button class="close-btn" onclick="closeCheckout()">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+
+            </div>
+
+
+            <div class="summary-row total">
+
+                <span>
+                    តម្លៃត្រូវបង់
+                </span>
+
+                <span>
+                    $<span id="checkoutTotal">0.00</span>
+                </span>
+
+            </div>
+
+
+            <!-- PAYMENT METHOD -->
+
+            <div class="payment-methods">
+
+                <button class="payment-method active" data-method="cash" onclick="selectPayment('cash')">
+
+                    <i class="fa-solid fa-money-bill-wave"></i>
+
+                    សាច់ប្រាក់
+
+                </button>
+
+
+                <button class="payment-method" data-method="qr" onclick="selectPayment('qr')">
+
+                    <i class="fa-solid fa-qrcode"></i>
+
+                    QR Payment
+
+                </button>
+
+            </div>
+
+
+            <!-- CASH -->
+
+            <div class="cash-section show" id="cashSection">
+
+                <div class="input-group">
+
+                    <label>
+                        ប្រាក់អតិថិជនបង់
+                    </label>
+
+                    <input type="number" id="cashInput" placeholder="0.00" min="0" step="0.01"
+                        oninput="calculateChange()">
+
+                </div>
+
+
+                <div class="change-box">
+
+                    <span>
+                        ប្រាក់អាប់
+                    </span>
+
+                    <span class="change-money">
+                        $<span id="change">0.00</span>
+                    </span>
+
+                </div>
+
+
+                <button class="confirm-btn" onclick="completeCashPayment()">
+
+                    <i class="fa-solid fa-check"></i>
+
+                    បញ្ចប់ការលក់
+
+                </button>
+
+            </div>
+
+
+            <!-- QR -->
+
+            <div class="qr-section" id="qrSection">
+
+                <p>
+                    ស្កេន QR ដើម្បីបង់ប្រាក់
+                </p>
+
+                <div class="qr-box">
+
+                    <!-- Replace this image with your own ABA / ACLEDA QR -->
+
+                    <img src="./photo_2026-08-20_21-42-07.jpg"
+                        alt="Payment QR">
+
+                </div>
+
+                <p>
+                    Total:
+                    <strong style="color:#9acd32;">
+                        $<span id="qrTotal">0.00</span>
+                    </strong>
+                </p>
+
+                <br>
+
+                <button class="confirm-btn" onclick="completeQRPayment()">
+
+                    <i class="fa-solid fa-check"></i>
+
+                    ទទួលបានការបង់ប្រាក់
+
+                </button>
+
+            </div>
+
+
+            <!-- RECEIPT -->
+
+            <div class="receipt" id="receipt">
+
+                <div class="receipt-header">
+
+                    <h2>
+                        FOOD SELLER
+                    </h2>
+
+                    <p>
+                        Payment Successful
+                    </p>
+
+                    <small id="receiptDate"></small>
+
+                </div>
+
+
+                <div class="receipt-items" id="receiptItems"></div>
+
+
+                <div class="receipt-total">
+
+                    <span>
+                        TOTAL
+                    </span>
+
+                    <span>
+                        $<span id="receiptTotal">0.00</span>
+                    </span>
+
+                </div>
+
+
+                <button class="print-btn" onclick="window.print()">
+
+                    <i class="fa-solid fa-print"></i>
+
+                    Print Receipt
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         TOAST
+    ========================= -->
+
+    <div class="toast" id="toast">
+        Added to order
+    </div>
+
+
+    <script>
+
+        /* =========================
+           FOOD DATA
+        ========================= */
+
+        const foods = [
+
+            {
+                id: 1,
+                name: "បុកល្ហុងខ្មែរ",
+                category: "បុកល្ហុង",
+                price: 2.50,
+                image: "https://kohsantepheap.tv/wp-content/uploads/2020/06/8Q3A6519.jpg"
+            },
+
+            {
+                id: 2,
+                name: "ប្រហិតចៀន",
+                category: "ប្រហិត",
+                price: 2.50,
+                image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR-tBr0ZZ_eSYiDMpN6WKK-rUqV578hATi4z5eAyO1c_XwmWu4qWa7kPac&s=10"
+            },
+
+            {
+                id: 3,
+                name: "សាច់គោអាំងចង្កាក់",
+                category: "សាច់គោ",
+                price: 0.50,
+                image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQvLZvPxev5BS7bTBHln7eXpcU7YbtRvkEYr6eAYFwoTC4R5wTcF0P_jvFH&s=10"
+            },
+
+            {
+                id: 4,
+                name: "មីឆាពងទាចៀន",
+                category: "មីឆា",
+                price: 1.00,
+                image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSBkuR8xSBgYnC2NSyiESCrwTLsSown2dvCCMkGvri0DVVe7ZJTOqYBhbs4&s=10"
+            },
+
+            {
+                id: 5,
+                name: "ទឹកអំពីផ្អែម",
+                category: "ទឹកអំពៅ",
+                price: 0.25,
+                image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQA_CfYs5MqRKb9o3tJl4Fz4uCzAv-EL56EecbjzLBYwF6NP4i8evEomwNi&s=10"
+            },
+
+        ];
+
+
+        /* =========================
+           VARIABLES
+        ========================= */
+
+        let cart = [];
+
+        let currentCategory = "all";
+
+        let currentPayment = "cash";
+
+
+        const foodGrid =
+            document.getElementById("foodGrid");
+
+        const searchInput =
+            document.getElementById("searchInput");
+
+        const orderList =
+            document.getElementById("orderList");
+
+
+        /* =========================
+           DISPLAY FOOD
+        ========================= */
+
+        function displayFoods() {
+
+            const keyword =
+                searchInput.value.toLowerCase().trim();
+
+
+            let filtered =
+                foods.filter(food => {
+
+                    const matchCategory =
+                        currentCategory === "all" ||
+                        food.category === currentCategory;
+
+                    const matchSearch =
+                        food.name
+                            .toLowerCase()
+                            .includes(keyword);
+
+                    return matchCategory && matchSearch;
+
+                });
+
+
+            foodGrid.innerHTML = "";
+
+
+            if (filtered.length === 0) {
+
+                foodGrid.innerHTML = `
+                    <div class="no-result"
+                         style="display:block">
+
+                        <i class="fa-solid fa-face-frown"></i>
+
+                        <br><br>
+
+                        រកមិនឃើញម្ហូប
+
+                    </div>
+                `;
+
+                return;
+            }
+
+
+            filtered.forEach(food => {
+
+                const card =
+                    document.createElement("div");
+
+                card.className = "food-card";
+
+
+                card.innerHTML = `
+
+                    <img
+                        class="food-image"
+                        src="${food.image}"
+                        alt="${food.name}"
+                    >
+
+                    <div class="food-content">
+
+                        <h3 class="food-name">
+                            ${food.name}
+                        </h3>
+
+                        <div class="food-category">
+                            ${getCategoryName(food.category)}
+                        </div>
+
+                        <div class="food-bottom">
+
+                            <span class="price">
+                                $${food.price.toFixed(2)}
+                            </span>
+
+                            <button
+                                class="add-btn"
+                                onclick="addToCart(${food.id})"
+                            >
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+
+                        </div>
+
+                    </div>
+                `;
+
+
+                foodGrid.appendChild(card);
+
+            });
+
+        }
+
+
+        /* =========================
+           CATEGORY NAME
+        ========================= */
+
+        function getCategoryName(category) {
+
+            const names = {
+
+                rice: "បាយ",
+                fried: "ម្ហូបឆា",
+                soup: "សម្ល",
+                grill: "អាំង",
+                drink: "ភេសជ្ជៈ",
+                extra: "មុខបន្ថែម"
+
+            };
+
+            return names[category] || category;
+
+        }
+
+
+        /* =========================
+           CATEGORY CLICK
+        ========================= */
+
+        document
+            .querySelectorAll(".category")
+            .forEach(button => {
+
+                button.addEventListener("click", () => {
+
+                    document
+                        .querySelectorAll(".category")
+                        .forEach(btn =>
+                            btn.classList.remove("active")
+                        );
+
+
+                    button.classList.add("active");
+
+
+                    currentCategory =
+                        button.dataset.category;
+
+
+                    displayFoods();
+
+                });
+
+            });
+
+
+        /* =========================
+           SEARCH
+        ========================= */
+
+        searchInput.addEventListener(
+            "input",
+            displayFoods
+        );
+
+
+        /* =========================
+           ADD CART
+        ========================= */
+
+        function addToCart(id) {
+
+            const food =
+                foods.find(item => item.id === id);
+
+
+            const existing =
+                cart.find(item => item.id === id);
+
+
+            if (existing) {
+
+                existing.quantity++;
+
+            } else {
+
+                cart.push({
+
+                    ...food,
+
+                    quantity: 1
+
+                });
+
+            }
+
+
+            renderCart();
+
+
+            showToast(
+                `${food.name} បានបន្ថែមទៅ Order`
+            );
+
+        }
+
+
+        /* =========================
+           RENDER CART
+        ========================= */
+
+        function renderCart() {
+
+            if (cart.length === 0) {
+
+                orderList.innerHTML = `
+
+                    <div class="empty-order">
+
+                        <i class="fa-solid fa-cart-shopping"></i>
+
+                        <p>
+                            មិនទាន់មានការកម្មង់
+                        </p>
+
+                        <small>
+                            ជ្រើសរើសម្ហូបពីខាងឆ្វេង
+                        </small>
+
+                    </div>
+
+                `;
+
+            } else {
+
+                orderList.innerHTML = "";
+
+
+                cart.forEach(item => {
+
+                    const order =
+                        document.createElement("div");
+
+                    order.className = "order-item";
+
+
+                    order.innerHTML = `
+
+                        <img
+                            src="${item.image}"
+                            alt="${item.name}"
+                        >
+
+                        <div class="order-info">
+
+                            <h4>
+                                ${item.name}
+                            </h4>
+
+                            <div class="order-price">
+                                $${item.price.toFixed(2)}
+                            </div>
+
+                        </div>
+
+
+                        <div class="order-controls">
+
+                            <div class="quantity">
+
+                                <button
+                                    class="qty-btn"
+                                    onclick="changeQuantity(${item.id}, -1)"
+                                >
+                                    -
+                                </button>
+
+                                <span>
+                                    ${item.quantity}
+                                </span>
+
+                                <button
+                                    class="qty-btn"
+                                    onclick="changeQuantity(${item.id}, 1)"
+                                >
+                                    +
+                                </button>
+
+                            </div>
+
+
+                            <strong>
+                                $${(item.price * item.quantity).toFixed(2)}
+                            </strong>
+
+
+                            <button
+                                class="delete-btn"
+                                onclick="removeFromCart(${item.id})"
+                            >
+
+                                <i class="fa-solid fa-trash"></i>
+
+                            </button>
+
+                        </div>
+
+                    `;
+
+
+                    orderList.appendChild(order);
+
+                });
+
+            }
+
+
+            updateSummary();
+
+        }
+
+
+        /* =========================
+           CHANGE QUANTITY
+        ========================= */
+
+        function changeQuantity(id, amount) {
+
+            const item =
+                cart.find(item => item.id === id);
+
+
+            if (!item) return;
+
+
+            item.quantity += amount;
+
+
+            if (item.quantity <= 0) {
+
+                cart =
+                    cart.filter(item =>
+                        item.id !== id
+                    );
+
+            }
+
+
+            renderCart();
+
+        }
+
+
+        /* =========================
+           REMOVE
+        ========================= */
+
+        function removeFromCart(id) {
+
+            cart =
+                cart.filter(item =>
+                    item.id !== id
+                );
+
+
+            renderCart();
+
+        }
+
+
+        /* =========================
+           SUMMARY
+        ========================= */
+
+        function updateSummary() {
+
+            let itemCount = 0;
+            let subtotal = 0;
+
+
+            cart.forEach(item => {
+
+                itemCount += item.quantity;
+
+                subtotal +=
+                    item.price * item.quantity;
+
+            });
+
+
+            const tax = 0;
+
+            const total =
+                subtotal + tax;
+
+
+            document.getElementById(
+                "itemCount"
+            ).textContent = itemCount;
+
+
+            document.getElementById(
+                "cartCount"
+            ).textContent = itemCount;
+
+
+            document.getElementById(
+                "subtotal"
+            ).textContent =
+                subtotal.toFixed(2);
+
+
+            document.getElementById(
+                "tax"
+            ).textContent =
+                tax.toFixed(2);
+
+
+            document.getElementById(
+                "total"
+            ).textContent =
+                total.toFixed(2);
+
+        }
+
+
+        /* =========================
+           CLEAR ORDER
+        ========================= */
+
+        function clearOrder() {
+
+            if (cart.length === 0) return;
+
+
+            if (
+                confirm(
+                    "តើអ្នកចង់លុប Order ទាំងអស់មែនទេ?"
+                )
+            ) {
+
+                cart = [];
+
+                renderCart();
+
+            }
+
+        }
+
+
+        /* =========================
+           SCROLL ORDER
+        ========================= */
+
+        function scrollToOrder() {
+
+            document
+                .getElementById("orderPanel")
+                .scrollIntoView({
+                    behavior: "smooth"
+                });
+
+        }
+
+
+        /* =========================
+           CHECKOUT
+        ========================= */
+
+        function openCheckout() {
+
+            if (cart.length === 0) {
+
+                showToast(
+                    "សូមជ្រើសរើសម្ហូបជាមុនសិន"
+                );
+
+                return;
+
+            }
+
+
+            const total =
+                calculateTotal();
+
+
+            document.getElementById(
+                "checkoutTotal"
+            ).textContent =
+                total.toFixed(2);
+
+
+            document.getElementById(
+                "qrTotal"
+            ).textContent =
+                total.toFixed(2);
+
+
+            document.getElementById(
+                "checkoutModal"
+            ).classList.add("show");
+
+
+            selectPayment("cash");
+
+        }
+
+
+        /* =========================
+           CLOSE CHECKOUT
+        ========================= */
+
+        function closeCheckout() {
+
+            document
+                .getElementById("checkoutModal")
+                .classList.remove("show");
+
+        }
+
+
+        /* =========================
+           TOTAL
+        ========================= */
+
+        function calculateTotal() {
+
+            return cart.reduce(
+                (sum, item) =>
+                    sum + item.price * item.quantity,
+                0
+            );
+
+        }
+
+
+        /* =========================
+           PAYMENT
+        ========================= */
+
+        function selectPayment(method) {
+
+            currentPayment = method;
+
+
+            document
+                .querySelectorAll(".payment-method")
+                .forEach(button => {
+
+                    button.classList.toggle(
+                        "active",
+                        button.dataset.method === method
+                    );
+
+                });
+
+
+            document
+                .getElementById("cashSection")
+                .classList.toggle(
+                    "show",
+                    method === "cash"
+                );
+
+
+            document
+                .getElementById("qrSection")
+                .classList.toggle(
+                    "show",
+                    method === "qr"
+                );
+
+        }
+
+
+        /* =========================
+           CHANGE
+        ========================= */
+
+        function calculateChange() {
+
+            const cash =
+                parseFloat(
+                    document.getElementById(
+                        "cashInput"
+                    ).value
+                ) || 0;
+
+
+            const total =
+                calculateTotal();
+
+
+            const change =
+                Math.max(0, cash - total);
+
+
+            document.getElementById(
+                "change"
+            ).textContent =
+                change.toFixed(2);
+
+        }
+
+
+        /* =========================
+           CASH PAYMENT
+        ========================= */
+
+        function completeCashPayment() {
+
+            const cash =
+                parseFloat(
+                    document.getElementById(
+                        "cashInput"
+                    ).value
+                ) || 0;
+
+
+            const total =
+                calculateTotal();
+
+
+            if (cash < total) {
+
+                showToast(
+                    "ប្រាក់មិនគ្រប់ទេ!"
+                );
+
+                return;
+
+            }
+
+
+            createReceipt(
+                "Cash"
+            );
+
+        }
+
+
+        /* =========================
+           QR PAYMENT
+        ========================= */
+
+        function completeQRPayment() {
+
+            createReceipt(
+                "QR Payment"
+            );
+
+        }
+
+
+        /* =========================
+           RECEIPT
+        ========================= */
+
+        function createReceipt(paymentMethod) {
+
+            const total =
+                calculateTotal();
+
+
+            const receiptItems =
+                document.getElementById(
+                    "receiptItems"
+                );
+
+
+            receiptItems.innerHTML = "";
+
+
+            cart.forEach(item => {
+
+                const row =
+                    document.createElement("div");
+
+                row.className =
+                    "receipt-item";
+
+
+                row.innerHTML = `
+
+                    <span>
+                        ${item.name}
+                        x${item.quantity}
+                    </span>
+
+                    <span>
+                        $${(
+                        item.price *
+                        item.quantity
+                    ).toFixed(2)}
+                    </span>
+
+                `;
+
+
+                receiptItems.appendChild(row);
+
+            });
+
+
+            document.getElementById(
+                "receiptTotal"
+            ).textContent =
+                total.toFixed(2);
+
+
+            document.getElementById(
+                "receiptDate"
+            ).textContent =
+                new Date().toLocaleString(
+                    "km-KH"
+                );
+
+
+            document
+                .getElementById("cashSection")
+                .classList.remove("show");
+
+
+            document
+                .getElementById("qrSection")
+                .classList.remove("show");
+
+
+            document
+                .querySelector(".payment-methods")
+                .style.display = "none";
+
+
+            document
+                .getElementById("receipt")
+                .classList.add("show");
+
+
+            showToast(
+                "ការទូទាត់ជោគជ័យ ✓"
+            );
+
+
+            cart = [];
+
+            renderCart();
+
+        }
+
+
+        /* =========================
+           TOAST
+        ========================= */
+
+        function showToast(message) {
+
+            const toast =
+                document.getElementById("toast");
+
+
+            toast.textContent = message;
+
+            toast.classList.add("show");
+
+
+            setTimeout(() => {
+
+                toast.classList.remove("show");
+
+            }, 2500);
+
+        }
+
+
+        /* =========================
+           CLOSE MODAL OUTSIDE
+        ========================= */
+
+        document
+            .getElementById("checkoutModal")
+            .addEventListener("click", function (e) {
+
+                if (e.target === this) {
+
+                    closeCheckout();
+
+                }
+
+            });
+
+
+        /* =========================
+           INITIAL
+        ========================= */
+
+        displayFoods();
+
+        renderCart();
+
+    </script>
+
+</body>
+
+</html>
